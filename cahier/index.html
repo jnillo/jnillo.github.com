@@ -34,6 +34,7 @@
   <p class="lead">Quatre défis, quatre portes. Chaque code se trouve à la fin de sa partie du cahier.</p>
   <div id="doors"></div>
   <footer>Version de test</footer>
+  <button id="reset" type="button" style="background:#4a2a30">Réinitialiser les portes (test)</button>
 </main>
 <script>
 {
@@ -103,6 +104,13 @@
     render();
     document.querySelector("footer").textContent = "Version de test · " + lastStatus;
   });
+
+  document.getElementById("reset").onclick = () => {
+    opened = [];
+    try { localStorage.removeItem(KEY); } catch(e) {}
+    document.querySelector("footer").textContent = "Version de test";
+    render();
+  };
 
   render();
 }
