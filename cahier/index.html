@@ -31,7 +31,7 @@
 <body>
 <main>
   <h1>Le cahier des défis</h1>
-  <p class="lead">Quatre défis, quatre portes. Chaque code se trouve à la fin de sa partie du cahier.</p>
+  <p class="lead">Scanne le QR qui se trouve à la fin de ta partie du cahier pour ouvrir sa porte.</p>
   <div id="doors"></div>
   <footer>Version de test</footer>
   <button id="reset" type="button" style="background:#4a2a30">Réinitialiser les portes (test)</button>
@@ -74,9 +74,9 @@
     document.querySelector("p.lead").textContent = f >= 0
       ? (qrCode(f) ? "Bravo, tu as terminé cette partie ! Laisse un mot à Juan et ouvre la porte."
                    : "Tu as terminé cette partie ? Entre le code qui se trouve à la fin.")
-      : "Quatre défis, quatre portes. Chaque code se trouve à la fin de sa partie du cahier.";
+      : "Scanne le QR qui se trouve à la fin de ta partie du cahier pour ouvrir sa porte.";
     document.getElementById("doors").innerHTML = DOORS.map((d,i) => {
-      if (f >= 0 && i !== f) return "";
+      if (i !== f) return "";
       const isOpen = opened.includes(i);
       return `<section class="door ${isOpen?"open":""}">
         <h2>${esc(d.title)}</h2>
@@ -95,7 +95,7 @@
                <div class="err" id="err${i}"></div>
              </form>`}
       </section>`;
-    }).join("") + (f >= 0 ? `<p><a href="#" style="color:var(--accent)">Voir toutes les portes</a></p>` : "");
+    }).join("");
   }
   addEventListener("hashchange", render);
 
