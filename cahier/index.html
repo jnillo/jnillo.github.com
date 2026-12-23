@@ -102,10 +102,12 @@
   let lastStatus = "";
   async function notify(i, msg){
     const body = DOORS[i].title + (msg ? "\n\nSon mot : " + msg : "") + "\n\n" + new Date().toLocaleString("fr-FR");
-    const url = "https://ntfy.sh/" + NTFY_TOPIC +
-      "?title=" + encodeURIComponent("Porte " + (i+1) + " ouverte !") + "&tags=tada";
-    const r = await fetch(url, {method:"POST", body});
-    if (!r.ok) throw new Error("HTTP " + r.status);
+    // Mismo formato que funciona al abrir el enlace a mano: GET a /publish,
+    // sin cabecera Origin ni Referer (modo no-cors).
+    const url = "https://ntfy.sh/" + NTFY_TOPIC + "/publish" +
+      "?title=" + encodeURIComponent("Porte " + (i+1) + " ouverte !") +
+      "&tags=tada&message=" + encodeURIComponent(body);
+    await fetch(url, {mode:"no-cors", referrerPolicy:"no-referrer", cache:"no-store"});
   }
 
   document.addEventListener("submit", async e => {
@@ -119,7 +121,7 @@
       return;
     }
     f.querySelector("button").disabled = true;
-    try { await notify(i, msg); lastStatus = "Test : notification envoyée ✓"; }
+    try { await notify(i, msg); lastStatus = "Test : notification envoyée (v3)"; }
     catch(e) { lastStatus = "Test : notification NON envoyée (" + (e.message || e) + ")"; }
     opened.push(i);
     try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch(e) {}
