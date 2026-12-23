@@ -4,55 +4,163 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Le cahier des défis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Yeseva+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-  :root{--bg:#1d0f12;--card:#2c171b;--ink:#f6ece4;--muted:#c9b3a8;--accent:#e0a84a;--red:#b3202c}
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Georgia,"Times New Roman",serif;padding:32px 16px 48px}
-  main{max-width:560px;margin:0 auto}
-  h1{font-size:34px;line-height:1.1;margin:0 0 8px}
-  p.lead{color:var(--muted);margin:0 0 28px}
-  .door{background:var(--card);border-radius:14px;padding:18px;margin-bottom:14px;border:1px solid #4a2a30}
-  .door h2{margin:0 0 4px;font-size:21px}
-  .door .state{font-size:14px;color:var(--muted);margin-bottom:12px}
-  .door.open{border-color:var(--accent)}
-  .door.open .state,.ok{color:var(--accent)}
-  label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
-  input,textarea{width:100%;font:16px/1.4 inherit;padding:12px;border-radius:10px;border:1px solid #5a3a40;background:#160a0d;color:var(--ink)}
-  textarea{min-height:70px;resize:vertical}
-  button{margin-top:12px;width:100%;min-height:48px;font:600 17px Georgia,serif;border:0;border-radius:10px;background:var(--red);color:#fff;cursor:pointer}
-  button:disabled{opacity:.6}
-  .err{color:#ff9a8a;font-size:15px;margin-top:8px;min-height:1em}
-  .reward{background:#3a2410;border-radius:10px;padding:14px;margin-top:4px;animation:reveal .8s ease}
-  @keyframes reveal{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
-  @media (prefers-reduced-motion:reduce){.reward{animation:none}}
-  footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
-  #reset{background:#4a2a30}
+  :root{
+    color-scheme:light;
+    --bleu:#1f3fae; --bleu2:#2f5be0; --ciel:#8fd0ff; --rouge:#e8343f; --blanc:#fffdf8;
+    --or:#f6b928; --encre:#16204a; --doux:#55607f;
+  }
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0}
+  body{background:var(--blanc);color:var(--encre);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+  h1,h2,.sign{font-family:"Yeseva One",Georgia,serif;font-weight:400}
+
+  /* Toldo de café */
+  .awning{position:relative;height:56px;background:repeating-linear-gradient(90deg,var(--rouge) 0 36px,#fff 36px 72px);z-index:3}
+  .awning::after{content:"";position:absolute;left:0;right:0;top:100%;height:18px;
+    background:
+      radial-gradient(circle at 18px 0,var(--rouge) 17.5px,transparent 18px) 0 0/72px 18px repeat-x,
+      radial-gradient(circle at 54px 0,#fff 17.5px,transparent 18px) 0 0/72px 18px repeat-x;
+    filter:drop-shadow(0 3px 0 rgba(22,32,74,.12))}
+
+  /* Escena: cielo de París */
+  .scene{position:relative;background:linear-gradient(#5fb8ff,var(--ciel) 70%,#c9ecff);padding:46px max(5vw,16px) 0;overflow:hidden}
+  .scene svg.paris{display:block;width:100%;max-width:760px;height:auto;margin:0 auto}
+  .hero{position:relative;z-index:2;max-width:760px;margin:0 auto;text-align:center}
+  .hero h1{font-size:clamp(36px,8vw,58px);line-height:1.05;margin:0;color:var(--bleu);text-shadow:0 3px 0 #fff,0 0 18px rgba(255,255,255,.8)}
+  .hero p{margin:10px auto 0;max-width:34em;color:var(--encre);font-weight:700}
+  .cloud{position:absolute;background:#fff;border-radius:40px;opacity:.9;animation:drift 38s linear infinite}
+  .cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:50%}
+  .cloud::before{width:46%;height:150%;left:14%;top:-60%}
+  .cloud::after{width:36%;height:120%;right:14%;top:-40%}
+  @keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+
+  /* Contenido */
+  .band{padding:28px max(5vw,16px,env(safe-area-inset-left,0px)) 48px}
+  .wrap{max-width:560px;margin:0 auto}
+  .card{background:#fff;border:3px solid var(--bleu);border-radius:22px;padding:22px;box-shadow:0 8px 0 var(--bleu)}
+  .card h2{margin:0 0 6px;font-size:26px;line-height:1.15;color:var(--bleu)}
+  .stamp{display:inline-flex;align-items:center;gap:6px;transform:rotate(-3deg);border:2px dashed var(--rouge);color:var(--rouge);
+    font-weight:800;padding:4px 12px;border-radius:8px;font-size:14px;margin:4px 0 6px;background:#fff5f5}
+  label{display:block;font-weight:700;margin:14px 0 6px}
+  input,textarea{width:100%;font:16px/1.45 Nunito,sans-serif;padding:13px 14px;border-radius:14px;border:2px solid #cdd6f5;background:#f7f9ff;color:var(--encre)}
+  input:focus,textarea:focus,button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+  textarea{min-height:96px;resize:vertical}
+  .btn{margin-top:16px;width:100%;min-height:54px;font:800 18px Nunito,sans-serif;border:0;border-radius:16px;background:var(--rouge);color:#fff;
+    box-shadow:0 5px 0 #a81f29;cursor:pointer;transition:transform .1s}
+  .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #a81f29}
+  .btn:disabled{opacity:.6}
+  .err{color:var(--rouge);font-weight:700;margin-top:10px;min-height:1.2em}
+  .hint{color:var(--doux);text-align:center}
+
+  /* La puerta de la tienda parisina */
+  .stage{position:relative;perspective:1200px;margin:6px auto 0;max-width:460px}
+  .sign{background:var(--bleu);color:var(--or);text-align:center;font-size:22px;padding:10px 14px;border-radius:12px 12px 0 0;border:4px solid var(--encre);border-bottom:0}
+  .frame{position:relative;border:8px solid var(--encre);border-radius:0 0 14px 14px;background:#fff7e0;min-height:330px;overflow:hidden}
+  .reward{position:relative;padding:34px 22px 30px;text-align:center}
+  .reward .big{font-family:"Yeseva One",Georgia,serif;font-size:clamp(30px,7vw,40px);line-height:1.1;color:var(--rouge);margin:0 0 6px}
+  .reward .gift{font-size:19px;font-weight:800;background:#fff;border:3px solid var(--or);border-radius:16px;padding:16px;margin:16px 0 0;box-shadow:0 5px 0 var(--or)}
+  .reward small{display:block;margin-top:14px;color:var(--doux)}
+  .leaf{position:absolute;top:0;bottom:0;width:50%;background:var(--bleu2);transition:transform 1.4s cubic-bezier(.6,.05,.25,1);
+    backface-visibility:hidden;z-index:2;box-shadow:inset 0 0 0 10px var(--bleu)}
+  .leaf::before{content:"";position:absolute;inset:26px 22px 46% 22px;border:4px solid rgba(255,255,255,.55);border-radius:8px;
+    background:linear-gradient(135deg,rgba(255,255,255,.35),rgba(255,255,255,.05))}
+  .leaf::after{content:"";position:absolute;left:22px;right:22px;bottom:26px;height:30%;border:4px solid rgba(255,255,255,.35);border-radius:8px}
+  .leaf.l{left:0;transform-origin:left center;border-right:2px solid var(--encre)}
+  .leaf.r{right:0;transform-origin:right center;border-left:2px solid var(--encre)}
+  .knob{position:absolute;top:52%;width:16px;height:16px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe9a6,var(--or) 60%,#b07c0c)}
+  .leaf.l .knob{right:12px}.leaf.r .knob{left:12px}
+  .stage.open .leaf.l{transform:rotateY(-112deg)}
+  .stage.open .leaf.r{transform:rotateY(112deg)}
+  .stage.done .leaf{display:none}
+  .pop{animation:pop .7s .6s both cubic-bezier(.3,1.6,.5,1)}
+  @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+  /* Banderines tricolores */
+  .bunting{display:block;width:100%;height:34px}
+
+  #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
+  footer{text-align:center;color:var(--doux);font-size:13px;padding:0 16px 28px}
+  footer button{background:none;border:0;color:var(--bleu);text-decoration:underline;font:inherit;cursor:pointer;min-height:44px}
+
+  @media (prefers-reduced-motion:reduce){
+    .cloud,.pop{animation:none}
+    .leaf{transition:none}
+  }
 </style>
 </head>
 <body>
-<main>
-  <h1>Le cahier des défis</h1>
-  <p class="lead">Scanne le QR qui se trouve à la fin de ta partie du cahier pour ouvrir sa porte.</p>
-  <div id="door"></div>
-  <footer>Version de test (v5)</footer>
-  <button id="reset" type="button">Réinitialiser ce navigateur (test)</button>
-</main>
+<div class="awning" aria-hidden="true"></div>
+
+<header class="scene">
+  <div class="cloud" style="width:120px;height:34px;top:40px;animation-delay:-8s"></div>
+  <div class="cloud" style="width:90px;height:26px;top:110px;animation-delay:-24s;animation-duration:52s"></div>
+  <div class="hero">
+    <h1>Le cahier des défis</h1>
+    <p id="lead">Scanne le QR caché à la fin de ta partie du cahier pour ouvrir sa porte.</p>
+  </div>
+  <!-- París: tejados, torre Eiffel y banderines -->
+  <svg class="paris" viewBox="0 0 760 230" aria-hidden="true">
+    <path d="M0 30 Q190 80 380 30 Q570 80 760 30" fill="none" stroke="#16204a" stroke-width="2"/>
+    <g id="flags"></g>
+    <!-- Torre Eiffel -->
+    <g transform="translate(380 0)" fill="#16204a">
+      <rect x="-3" y="22" width="6" height="22"/>
+      <path d="M-12 44 L12 44 L9 64 L-9 64 Z"/>
+      <rect x="-20" y="64" width="40" height="7" rx="2"/>
+      <path d="M-15 71 L15 71 L24 134 L-24 134 Z"/>
+      <rect x="-34" y="134" width="68" height="8" rx="2"/>
+      <path d="M-30 142 L30 142 L62 230 L34 230 Q0 168 -34 230 L-62 230 Z"/>
+      <path d="M-9 80 L9 80 M-12 100 L12 100 M-15 120 L15 120" stroke="#fffdf8" stroke-width="2" opacity=".35"/>
+    </g>
+    <!-- Tejados de zinc -->
+    <path d="M0 230 V176 L40 160 L80 176 V150 L120 134 L160 150 V184 L210 166 L250 184 V230 Z" fill="#3b4f8f"/>
+    <path d="M510 230 V180 L550 162 L590 180 V146 L640 128 L690 146 V170 L730 154 L760 166 V230 Z" fill="#3b4f8f"/>
+    <g fill="#ffd56b">
+      <rect x="22" y="190" width="12" height="16" rx="2"/><rect x="100" y="166" width="12" height="16" rx="2"/>
+      <rect x="132" y="196" width="12" height="16" rx="2"/><rect x="200" y="196" width="12" height="16" rx="2"/>
+      <rect x="560" y="196" width="12" height="16" rx="2"/><rect x="620" y="160" width="12" height="16" rx="2"/>
+      <rect x="660" y="190" width="12" height="16" rx="2"/><rect x="726" y="184" width="12" height="16" rx="2"/>
+    </g>
+    <path d="M30 160 v-14 h8 v18 M600 140 v-16 h8 v20" fill="#3b4f8f"/>
+  </svg>
+</header>
+
+<main class="band"><div class="wrap" id="app"></div></main>
+<footer><span id="ver"></span> · <button id="reset" type="button">Réinitialiser (test)</button></footer>
+<canvas id="confetti" aria-hidden="true"></canvas>
+
 <script>
 {
-  // Dirección de la web app de Google Apps Script (termina en /exec).
-  // Aquí no hay códigos, recompensas ni token: todo vive en el script.
   const API = "https://script.google.com/macros/s/AKfycbxlyNq7mk_g7SFRbEPAJnQrnT07cUUvURFKoQQHf2ts5u5NnYMeHOCZRd152Ilx6oDUzA/exec";
   const N = 4;
+  // ?demo : simula el servidor (no gasta puertas ni avisa a Juan).
+  const DEMO = new URLSearchParams(location.search).has("demo");
+  const VERSION = "Version de test (v6)" + (DEMO ? " · démo" : "");
+  const CHEERS = ["Oh là là !", "Bravo !", "Chapeau !", "Magnifique !"];
 
-  const KEY = "cahier-v5";
+  const KEY = DEMO ? "cahier-demo" : "cahier-v5";
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e) {} };
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  const lead = t => document.querySelector("p.lead").textContent = t;
-  const foot = t => document.querySelector("footer").textContent = "Version de test (v5)" + (t ? " · " + t : "");
+  const lead = t => $("lead").textContent = t;
+  $("ver").textContent = VERSION;
+
+  // Banderines tricolores a lo largo de la cuerda
+  {
+    const cols = ["#1f3fae","#fffdf8","#e8343f"]; let s = "";
+    for (let k = 0; k < 19; k++) {
+      const x = 20 + k * 40, u = (x % 380) / 380, y = 30 + 100 * u * (1 - u);
+      if (Math.abs(x - 380) < 50) continue;
+      s += `<path d="M${x-12} ${y} L${x+12} ${y} L${x} ${y+24} Z" fill="${cols[k%3]}" stroke="#16204a" stroke-width="1.5"/>`;
+    }
+    $("flags").innerHTML = s;
+  }
 
   function parseHash(){
     const m = location.hash.match(/^#partie-([1-9])(?:\/(.+))?$/);
@@ -64,68 +172,114 @@
   }
 
   async function api(body){
-    // Sin cabecera Content-Type: petición simple, sin preflight CORS.
+    if (DEMO) {
+      await new Promise(r => setTimeout(r, 500));
+      const ok = String(body.code).toUpperCase() === "DEMO";
+      const title = "Partie " + (body.door + 1) + (body.door === 0 ? " · Le stand-up" : "");
+      return ok ? {ok:true, title, reward:"Un dîner surprise dans un bistrot parisien… à Madrid 🍷", notified:true} : {ok:false};
+    }
     const r = await fetch(API, {method:"POST", body: JSON.stringify(body)});
     return r.json();
   }
 
-  function showOpen(i){
+  function stageHTML(i, s, closed){
+    return `<div class="stage ${closed ? "" : "open done"}" id="stage">
+      <div class="sign">Partie ${i+1}</div>
+      <div class="frame">
+        <div class="leaf l"><span class="knob"></span></div>
+        <div class="leaf r"><span class="knob"></span></div>
+        <div class="reward ${closed ? "pop" : ""}">
+          <p class="big">${esc(CHEERS[i % CHEERS.length])}</p>
+          <div>${esc(s.title)}</div>
+          <div class="gift">${esc(s.reward)}</div>
+          <small>Défi relevé. Juan est très fier de toi.</small>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function showOpen(i, animate){
     const s = saved[i];
-    lead("Bravo ! Voici ce qui t'attend derrière cette porte.");
-    $("door").innerHTML = `<section class="door open">
-      <h2>${esc(s.title)}</h2>
-      <div class="state">Porte ouverte</div>
-      <div class="reward">${esc(s.reward)}</div>
-    </section>`;
+    lead(animate ? "La porte s'ouvre…" : "Cette porte est déjà ouverte. Voici ta récompense !");
+    $("app").innerHTML = stageHTML(i, s, animate);
+    if (animate) {
+      requestAnimationFrame(() => requestAnimationFrame(() => $("stage").classList.add("open")));
+      setTimeout(() => { confetti(); lead("Félicitations ! Tu as relevé le défi."); }, 900);
+      setTimeout(() => $("stage") && $("stage").classList.add("done"), 1600);
+    }
   }
 
   function showForm(i, title, code){
-    lead(code ? "Bravo, tu as terminé cette partie ! Laisse un mot à Juan et ouvre la porte."
-              : "Tu as terminé cette partie ? Entre le code qui se trouve à la fin.");
-    $("door").innerHTML = `<section class="door"><form id="f">
+    lead(code ? "Bravo, tu as terminé cette partie ! Laisse un petit mot à Juan, puis ouvre la porte."
+              : "Tu as terminé cette partie ? Entre le code caché à la fin.");
+    $("app").innerHTML = `<form class="card" id="f">
       <h2>${esc(title)}</h2>
-      ${code ? `<div class="state ok">Code reconnu ✓</div>`
+      ${code ? `<span class="stamp">✓ Code reconnu</span>`
              : `<label for="code">Code secret</label>
                 <input id="code" autocomplete="off" autocapitalize="characters" required>`}
-      <label for="msg">Un mot pour Juan (facultatif)</label>
-      <textarea id="msg"></textarea>
-      <button type="submit">Ouvrir la porte</button>
+      <label for="msg">Un mot pour Juan <span style="font-weight:400;color:var(--doux)">(facultatif)</span></label>
+      <textarea id="msg" placeholder="Écris ce que tu veux…"></textarea>
+      <button class="btn" type="submit">Ouvrir la porte</button>
       <div class="err" id="err"></div>
-    </form></section>`;
-
+    </form>`;
     $("f").onsubmit = async e => {
       e.preventDefault();
       const btn = e.target.querySelector("button"), err = $("err");
       const c = code || $("code").value;
-      btn.disabled = true; err.textContent = "";
+      btn.disabled = true; btn.textContent = "Un instant…"; err.textContent = "";
       try {
         const res = await api({action:"open", door:i, code:c, msg:$("msg").value.trim()});
-        if (!res.ok) { err.textContent = "Ce n'est pas encore le bon mot… continue d'écrire !"; btn.disabled = false; return; }
+        if (!res.ok) { err.textContent = "Ce n'est pas encore le bon mot… continue d'écrire !"; btn.disabled = false; btn.textContent = "Ouvrir la porte"; return; }
         saved[i] = {title:res.title, reward:res.reward}; save();
-        showOpen(i);
-        foot(res.notified ? "Juan a été prévenu ✓" : "porte ouverte, mais l'avis à Juan a échoué");
+        showOpen(i, true);
+        $("ver").textContent = VERSION + (res.notified ? " · Juan prévenu ✓" : " · avis non envoyé");
       } catch(ex) {
         err.textContent = "Problème de connexion… réessaie dans un instant.";
-        btn.disabled = false;
+        btn.disabled = false; btn.textContent = "Ouvrir la porte";
       }
     };
   }
 
   async function render(){
-    foot("");
     const {i, code} = parseHash();
-    if (i < 0) { lead("Scanne le QR qui se trouve à la fin de ta partie du cahier pour ouvrir sa porte."); $("door").innerHTML = ""; return; }
-    if (saved[i]) return showOpen(i);
+    if (i < 0) {
+      lead("Scanne le QR caché à la fin de ta partie du cahier pour ouvrir sa porte.");
+      $("app").innerHTML = `<p class="hint">Quatre défis, quatre portes. À toi de jouer ✨</p>`;
+      return;
+    }
+    if (saved[i]) return showOpen(i, false);
     const fallback = "Partie " + (i+1);
     if (!code) return showForm(i, fallback, "");
-    $("door").innerHTML = `<section class="door"><div class="state">Un instant…</div></section>`;
+    $("app").innerHTML = `<p class="hint">Un instant…</p>`;
     try {
       const res = await api({action:"peek", door:i, code});
       showForm(i, res.ok ? res.title : fallback, res.ok ? code : "");
-    } catch(e) {
-      showForm(i, fallback, "");
-      foot("connexion impossible");
-    }
+    } catch(e) { showForm(i, fallback, ""); }
+  }
+
+  // Confeti tricolor con algún croissant
+  function confetti(){
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const cv = $("confetti"), ctx = cv.getContext("2d"), dpr = devicePixelRatio || 1;
+    const W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr;
+    const cols = ["#1f3fae","#ffffff","#e8343f","#f6b928"];
+    const ps = Array.from({length:160}, (_, k) => ({
+      x: W/2, y: H*0.45, vx: (Math.random()-0.5)*16*dpr, vy: (-Math.random()*16-6)*dpr,
+      r: Math.random()*Math.PI, vr: (Math.random()-0.5)*0.3, s: (6+Math.random()*7)*dpr,
+      c: cols[k%4], emoji: k % 23 === 0 ? "🥐" : (k % 37 === 0 ? "🥖" : "")
+    }));
+    let t = 0;
+    (function frame(){
+      ctx.clearRect(0,0,W,H);
+      for (const p of ps) {
+        p.vy += 0.35*dpr; p.vx *= 0.99; p.x += p.vx; p.y += p.vy; p.r += p.vr;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r);
+        if (p.emoji) { ctx.font = (p.s*3)+"px serif"; ctx.fillText(p.emoji,-p.s,p.s); }
+        else { ctx.fillStyle = p.c; ctx.strokeStyle = "rgba(22,32,74,.25)"; ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); ctx.strokeRect(-p.s/2,-p.s/4,p.s,p.s/2); }
+        ctx.restore();
+      }
+      if (++t < 200) requestAnimationFrame(frame); else ctx.clearRect(0,0,W,H);
+    })();
   }
 
   $("reset").onclick = () => { saved = {}; try { localStorage.removeItem(KEY); } catch(e) {} render(); };
