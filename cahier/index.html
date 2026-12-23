@@ -99,7 +99,7 @@
   <div class="cloud" style="width:90px;height:26px;top:110px;animation-delay:-24s;animation-duration:52s"></div>
   <div class="hero">
     <h1>Le cahier des défis</h1>
-    <p id="lead">Scanne le QR caché à la fin de ta partie du cahier pour ouvrir sa porte.</p>
+    <p id="lead">Scanne le QR caché à la fin de chaque défi du cahier pour ouvrir sa porte.</p>
   </div>
   <!-- París: tejados, torre Eiffel y banderines -->
   <svg class="paris" viewBox="0 0 760 230" aria-hidden="true">
@@ -138,7 +138,7 @@
   const N = 4;
   // ?demo : simula el servidor (no gasta puertas ni avisa a Juan).
   const DEMO = new URLSearchParams(location.search).has("demo");
-  const VERSION = "Version de test (v6)" + (DEMO ? " · démo" : "");
+  const VERSION = "Version de test (v7)" + (DEMO ? " · démo" : "");
   const CHEERS = ["Oh là là !", "Bravo !", "Chapeau !", "Magnifique !"];
 
   const KEY = DEMO ? "cahier-demo" : "cahier-v5";
@@ -149,6 +149,8 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const lead = t => $("lead").textContent = t;
+  // Quita una numeración antigua tipo "Partie 1 · " si el servidor aún la envía
+  const clean = t => String(t).replace(/^Partie\s*\d+\s*·\s*/, "");
   $("ver").textContent = VERSION;
 
   // Banderines tricolores a lo largo de la cuerda
@@ -175,7 +177,7 @@
     if (DEMO) {
       await new Promise(r => setTimeout(r, 500));
       const ok = String(body.code).toUpperCase() === "DEMO";
-      const title = "Partie " + (body.door + 1) + (body.door === 0 ? " · Le stand-up" : "");
+      const title = body.door === 0 ? "Le stand-up" : "Un défi";
       return ok ? {ok:true, title, reward:"Un dîner surprise dans un bistrot parisien… à Madrid 🍷", notified:true} : {ok:false};
     }
     const r = await fetch(API, {method:"POST", body: JSON.stringify(body)});
@@ -184,13 +186,12 @@
 
   function stageHTML(i, s, closed){
     return `<div class="stage ${closed ? "" : "open done"}" id="stage">
-      <div class="sign">Partie ${i+1}</div>
+      <div class="sign">${esc(clean(s.title))}</div>
       <div class="frame">
         <div class="leaf l"><span class="knob"></span></div>
         <div class="leaf r"><span class="knob"></span></div>
         <div class="reward ${closed ? "pop" : ""}">
           <p class="big">${esc(CHEERS[i % CHEERS.length])}</p>
-          <div>${esc(s.title)}</div>
           <div class="gift">${esc(s.reward)}</div>
           <small>Défi relevé. Juan est très fier de toi.</small>
         </div>
@@ -210,10 +211,10 @@
   }
 
   function showForm(i, title, code){
-    lead(code ? "Bravo, tu as terminé cette partie ! Laisse un petit mot à Juan, puis ouvre la porte."
-              : "Tu as terminé cette partie ? Entre le code caché à la fin.");
+    lead(code ? "Bravo, tu as relevé ce défi ! Laisse un petit mot à Juan, puis ouvre la porte."
+              : "Tu as relevé ce défi ? Entre le code caché à la fin.");
     $("app").innerHTML = `<form class="card" id="f">
-      <h2>${esc(title)}</h2>
+      <h2>${esc(clean(title))}</h2>
       ${code ? `<span class="stamp">✓ Code reconnu</span>`
              : `<label for="code">Code secret</label>
                 <input id="code" autocomplete="off" autocapitalize="characters" required>`}
@@ -243,12 +244,12 @@
   async function render(){
     const {i, code} = parseHash();
     if (i < 0) {
-      lead("Scanne le QR caché à la fin de ta partie du cahier pour ouvrir sa porte.");
+      lead("Scanne le QR caché à la fin de chaque défi du cahier pour ouvrir sa porte.");
       $("app").innerHTML = `<p class="hint">Quatre défis, quatre portes. À toi de jouer ✨</p>`;
       return;
     }
     if (saved[i]) return showOpen(i, false);
-    const fallback = "Partie " + (i+1);
+    const fallback = "Ton défi";
     if (!code) return showForm(i, fallback, "");
     $("app").innerHTML = `<p class="hint">Un instant…</p>`;
     try {
