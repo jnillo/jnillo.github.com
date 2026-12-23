@@ -57,8 +57,19 @@
   const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toUpperCase();
   const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
+  function focusIndex(){
+    const m = location.hash.match(/^#partie-([1-9])$/);
+    const i = m ? +m[1] - 1 : -1;
+    return i >= 0 && i < DOORS.length ? i : -1;
+  }
+
   function render(){
+    const f = focusIndex();
+    document.querySelector("p.lead").textContent = f >= 0
+      ? "Tu as terminé cette partie ? Entre le code qui se trouve à la fin."
+      : "Quatre défis, quatre portes. Chaque code se trouve à la fin de sa partie du cahier.";
     document.getElementById("doors").innerHTML = DOORS.map((d,i) => {
+      if (f >= 0 && i !== f) return "";
       const isOpen = opened.includes(i);
       return `<section class="door ${isOpen?"open":""}">
         <h2>${esc(d.title)}</h2>
@@ -74,8 +85,9 @@
                <div class="err" id="err${i}"></div>
              </form>`}
       </section>`;
-    }).join("");
+    }).join("") + (f >= 0 ? `<p><a href="#" style="color:var(--accent)">Voir toutes les portes</a></p>` : "");
   }
+  addEventListener("hashchange", render);
 
   let lastStatus = "";
   async function notify(i, msg){
