@@ -76,15 +76,13 @@
     }).join("");
   }
 
+  let lastStatus = "";
   async function notify(i, msg){
-    const body = JSON.stringify({
-      topic: NTFY_TOPIC,
-      title: "Porte " + (i+1) + " ouverte !",
-      message: DOORS[i].title + (msg ? "\n\nSon mot : " + msg : "") + "\n\n" + new Date().toLocaleString("fr-FR"),
-      tags: ["tada"]
-    });
-    // Se envía como texto plano para evitar problemas de CORS.
-    await fetch("https://ntfy.sh/", {method:"POST", body});
+    const body = DOORS[i].title + (msg ? "\n\nSon mot : " + msg : "") + "\n\n" + new Date().toLocaleString("fr-FR");
+    const url = "https://ntfy.sh/" + NTFY_TOPIC +
+      "?title=" + encodeURIComponent("Porte " + (i+1) + " ouverte !") + "&tags=tada";
+    const r = await fetch(url, {method:"POST", body});
+    if (!r.ok) throw new Error("HTTP " + r.status);
   }
 
   document.addEventListener("submit", async e => {
@@ -98,10 +96,12 @@
       return;
     }
     f.querySelector("button").disabled = true;
-    try { await notify(i, msg); } catch(e) { console.warn("Aviso no enviado", e); }
+    try { await notify(i, msg); lastStatus = "Test : notification envoyée ✓"; }
+    catch(e) { lastStatus = "Test : notification NON envoyée (" + (e.message || e) + ")"; }
     opened.push(i);
     try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch(e) {}
     render();
+    document.querySelector("footer").textContent = "Version de test · " + lastStatus;
   });
 
   render();
