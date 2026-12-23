@@ -57,16 +57,23 @@
   const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toUpperCase();
   const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-  function focusIndex(){
-    const m = location.hash.match(/^#partie-([1-9])$/);
+  function parseHash(){
+    const m = location.hash.match(/^#partie-([1-9])(?:\/(.+))?$/);
     const i = m ? +m[1] - 1 : -1;
-    return i >= 0 && i < DOORS.length ? i : -1;
+    if (i < 0 || i >= DOORS.length) return {i:-1, code:""};
+    let code = "";
+    try { code = m[2] ? decodeURIComponent(m[2]) : ""; } catch(e) {}
+    return {i, code};
   }
+  const focusIndex = () => parseHash().i;
+  // Código válido que viene dentro del QR (si lo hay) para la puerta i
+  const qrCode = i => { const h = parseHash(); return h.i === i && norm(h.code) === norm(DOORS[i].code) ? h.code : ""; };
 
   function render(){
     const f = focusIndex();
     document.querySelector("p.lead").textContent = f >= 0
-      ? "Tu as terminé cette partie ? Entre le code qui se trouve à la fin."
+      ? (qrCode(f) ? "Bravo, tu as terminé cette partie ! Laisse un mot à Juan et ouvre la porte."
+                   : "Tu as terminé cette partie ? Entre le code qui se trouve à la fin.")
       : "Quatre défis, quatre portes. Chaque code se trouve à la fin de sa partie du cahier.";
     document.getElementById("doors").innerHTML = DOORS.map((d,i) => {
       if (f >= 0 && i !== f) return "";
@@ -77,8 +84,11 @@
         ${isOpen
           ? `<div class="reward">${esc(d.reward)}</div>`
           : `<form data-i="${i}">
-               <label for="code${i}">Code secret</label>
-               <input id="code${i}" autocomplete="off" autocapitalize="characters" required>
+               ${qrCode(i)
+                 ? `<input type="hidden" id="code${i}" value="${esc(qrCode(i))}">
+                    <div class="state" style="color:var(--accent)">Code reconnu ✓</div>`
+                 : `<label for="code${i}">Code secret</label>
+                    <input id="code${i}" autocomplete="off" autocapitalize="characters" required>`}
                <label for="msg${i}">Un mot pour Juan (facultatif)</label>
                <textarea id="msg${i}"></textarea>
                <button type="submit">Ouvrir la porte</button>
