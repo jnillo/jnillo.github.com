@@ -15,7 +15,7 @@
   .door h2{margin:0 0 4px;font-size:21px}
   .door .state{font-size:14px;color:var(--muted);margin-bottom:12px}
   .door.open{border-color:var(--accent)}
-  .door.open .state{color:var(--accent)}
+  .door.open .state,.ok{color:var(--accent)}
   label{display:block;font-size:14px;color:var(--muted);margin:10px 0 4px}
   input,textarea{width:100%;font:16px/1.4 inherit;padding:12px;border-radius:10px;border:1px solid #5a3a40;background:#160a0d;color:var(--ink)}
   textarea{min-height:70px;resize:vertical}
@@ -26,116 +26,110 @@
   @keyframes reveal{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
   @media (prefers-reduced-motion:reduce){.reward{animation:none}}
   footer{margin-top:28px;font-size:13px;color:var(--muted);text-align:center}
+  #reset{background:#4a2a30}
 </style>
 </head>
 <body>
 <main>
   <h1>Le cahier des défis</h1>
   <p class="lead">Scanne le QR qui se trouve à la fin de ta partie du cahier pour ouvrir sa porte.</p>
-  <div id="doors"></div>
-  <footer>Version de test</footer>
-  <button id="reset" type="button" style="background:#4a2a30">Réinitialiser les portes (test)</button>
+  <div id="door"></div>
+  <footer>Version de test (v5)</footer>
+  <button id="reset" type="button">Réinitialiser ce navigateur (test)</button>
 </main>
 <script>
 {
-  // ===== CONFIGURATION (versión de prueba) =====
-  // Canal de ntfy: suscríbete a este mismo nombre en la app ntfy del móvil.
-  const NTFY_TOPIC = "cahier-288f920ec3";
-  // Códigos y recompensas PROVISIONALES. En esta versión son visibles en el código fuente.
-  const DOORS = [
-    {title:"Partie 1 · Le stand-up", code:"RIDEAU", reward:"Récompense n° 1 (à définir) 🎭"},
-    {title:"Partie 2 · À définir",   code:"ETOILE", reward:"Récompense n° 2 (à définir)"},
-    {title:"Partie 3 · À définir",   code:"VOYAGE", reward:"Récompense n° 3 (à définir)"},
-    {title:"Partie 4 · À définir",   code:"ENSEMBLE", reward:"Récompense n° 4 (à définir)"}
-  ];
-  // ============================================
+  // Dirección de la web app de Google Apps Script (termina en /exec).
+  // Aquí no hay códigos, recompensas ni token: todo vive en el script.
+  const API = "https://script.google.com/macros/s/AKfycbxlyNq7mk_g7SFRbEPAJnQrnT07cUUvURFKoQQHf2ts5u5NnYMeHOCZRd152Ilx6oDUzA/exec";
+  const N = 4;
 
-  const KEY = "cahier-opened";
-  let opened = [];
-  try { opened = JSON.parse(localStorage.getItem(KEY)) || []; } catch(e) {}
+  const KEY = "cahier-v5";
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch(e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch(e) {} };
 
-  const norm = s => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toUpperCase();
-  const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const lead = t => document.querySelector("p.lead").textContent = t;
+  const foot = t => document.querySelector("footer").textContent = "Version de test (v5)" + (t ? " · " + t : "");
 
   function parseHash(){
     const m = location.hash.match(/^#partie-([1-9])(?:\/(.+))?$/);
     const i = m ? +m[1] - 1 : -1;
-    if (i < 0 || i >= DOORS.length) return {i:-1, code:""};
+    if (i < 0 || i >= N) return {i:-1, code:""};
     let code = "";
     try { code = m[2] ? decodeURIComponent(m[2]) : ""; } catch(e) {}
     return {i, code};
   }
-  const focusIndex = () => parseHash().i;
-  // Código válido que viene dentro del QR (si lo hay) para la puerta i
-  const qrCode = i => { const h = parseHash(); return h.i === i && norm(h.code) === norm(DOORS[i].code) ? h.code : ""; };
 
-  function render(){
-    const f = focusIndex();
-    document.querySelector("p.lead").textContent = f >= 0
-      ? (qrCode(f) ? "Bravo, tu as terminé cette partie ! Laisse un mot à Juan et ouvre la porte."
-                   : "Tu as terminé cette partie ? Entre le code qui se trouve à la fin.")
-      : "Scanne le QR qui se trouve à la fin de ta partie du cahier pour ouvrir sa porte.";
-    document.getElementById("doors").innerHTML = DOORS.map((d,i) => {
-      if (i !== f) return "";
-      const isOpen = opened.includes(i);
-      return `<section class="door ${isOpen?"open":""}">
-        <h2>${esc(d.title)}</h2>
-        <div class="state">${isOpen ? "Porte ouverte" : "Porte fermée"}</div>
-        ${isOpen
-          ? `<div class="reward">${esc(d.reward)}</div>`
-          : `<form data-i="${i}">
-               ${qrCode(i)
-                 ? `<input type="hidden" id="code${i}" value="${esc(qrCode(i))}">
-                    <div class="state" style="color:var(--accent)">Code reconnu ✓</div>`
-                 : `<label for="code${i}">Code secret</label>
-                    <input id="code${i}" autocomplete="off" autocapitalize="characters" required>`}
-               <label for="msg${i}">Un mot pour Juan (facultatif)</label>
-               <textarea id="msg${i}"></textarea>
-               <button type="submit">Ouvrir la porte</button>
-               <div class="err" id="err${i}"></div>
-             </form>`}
-      </section>`;
-    }).join("");
-  }
-  addEventListener("hashchange", render);
-
-  let lastStatus = "";
-  async function notify(i, msg){
-    const body = DOORS[i].title + (msg ? "\n\nSon mot : " + msg : "") + "\n\n" + new Date().toLocaleString("fr-FR");
-    // Mismo formato que funciona al abrir el enlace a mano: GET a /publish,
-    // sin cabecera Origin ni Referer (modo no-cors).
-    const url = "https://ntfy.sh/" + NTFY_TOPIC + "/publish" +
-      "?title=" + encodeURIComponent("Porte " + (i+1) + " ouverte !") +
-      "&tags=tada&message=" + encodeURIComponent(body);
-    await fetch(url, {mode:"no-cors", referrerPolicy:"no-referrer", cache:"no-store"});
+  async function api(body){
+    // Sin cabecera Content-Type: petición simple, sin preflight CORS.
+    const r = await fetch(API, {method:"POST", body: JSON.stringify(body)});
+    return r.json();
   }
 
-  document.addEventListener("submit", async e => {
-    e.preventDefault();
-    const f = e.target, i = +f.dataset.i;
-    const code = document.getElementById("code"+i).value;
-    const msg = document.getElementById("msg"+i).value.trim();
-    const err = document.getElementById("err"+i);
-    if (norm(code) !== norm(DOORS[i].code)) {
-      err.textContent = "Ce n'est pas encore le bon mot… continue d'écrire !";
-      return;
+  function showOpen(i){
+    const s = saved[i];
+    lead("Bravo ! Voici ce qui t'attend derrière cette porte.");
+    $("door").innerHTML = `<section class="door open">
+      <h2>${esc(s.title)}</h2>
+      <div class="state">Porte ouverte</div>
+      <div class="reward">${esc(s.reward)}</div>
+    </section>`;
+  }
+
+  function showForm(i, title, code){
+    lead(code ? "Bravo, tu as terminé cette partie ! Laisse un mot à Juan et ouvre la porte."
+              : "Tu as terminé cette partie ? Entre le code qui se trouve à la fin.");
+    $("door").innerHTML = `<section class="door"><form id="f">
+      <h2>${esc(title)}</h2>
+      ${code ? `<div class="state ok">Code reconnu ✓</div>`
+             : `<label for="code">Code secret</label>
+                <input id="code" autocomplete="off" autocapitalize="characters" required>`}
+      <label for="msg">Un mot pour Juan (facultatif)</label>
+      <textarea id="msg"></textarea>
+      <button type="submit">Ouvrir la porte</button>
+      <div class="err" id="err"></div>
+    </form></section>`;
+
+    $("f").onsubmit = async e => {
+      e.preventDefault();
+      const btn = e.target.querySelector("button"), err = $("err");
+      const c = code || $("code").value;
+      btn.disabled = true; err.textContent = "";
+      try {
+        const res = await api({action:"open", door:i, code:c, msg:$("msg").value.trim()});
+        if (!res.ok) { err.textContent = "Ce n'est pas encore le bon mot… continue d'écrire !"; btn.disabled = false; return; }
+        saved[i] = {title:res.title, reward:res.reward}; save();
+        showOpen(i);
+        foot(res.notified ? "Juan a été prévenu ✓" : "porte ouverte, mais l'avis à Juan a échoué");
+      } catch(ex) {
+        err.textContent = "Problème de connexion… réessaie dans un instant.";
+        btn.disabled = false;
+      }
+    };
+  }
+
+  async function render(){
+    foot("");
+    const {i, code} = parseHash();
+    if (i < 0) { lead("Scanne le QR qui se trouve à la fin de ta partie du cahier pour ouvrir sa porte."); $("door").innerHTML = ""; return; }
+    if (saved[i]) return showOpen(i);
+    const fallback = "Partie " + (i+1);
+    if (!code) return showForm(i, fallback, "");
+    $("door").innerHTML = `<section class="door"><div class="state">Un instant…</div></section>`;
+    try {
+      const res = await api({action:"peek", door:i, code});
+      showForm(i, res.ok ? res.title : fallback, res.ok ? code : "");
+    } catch(e) {
+      showForm(i, fallback, "");
+      foot("connexion impossible");
     }
-    f.querySelector("button").disabled = true;
-    try { await notify(i, msg); lastStatus = "Test : notification envoyée (v3)"; }
-    catch(e) { lastStatus = "Test : notification NON envoyée (" + (e.message || e) + ")"; }
-    opened.push(i);
-    try { localStorage.setItem(KEY, JSON.stringify(opened)); } catch(e) {}
-    render();
-    document.querySelector("footer").textContent = "Version de test · " + lastStatus;
-  });
+  }
 
-  document.getElementById("reset").onclick = () => {
-    opened = [];
-    try { localStorage.removeItem(KEY); } catch(e) {}
-    document.querySelector("footer").textContent = "Version de test";
-    render();
-  };
-
+  $("reset").onclick = () => { saved = {}; try { localStorage.removeItem(KEY); } catch(e) {} render(); };
+  addEventListener("hashchange", render);
   render();
 }
 </script>
