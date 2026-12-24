@@ -165,7 +165,7 @@
   }
 
   function parseHash(){
-    const m = location.hash.match(/^#partie-([1-9])(?:\/(.+))?$/);
+    const m = location.hash.match(/^#(?:partie-)?([1-9])(?:\/(.+))?$/);
     const i = m ? +m[1] - 1 : -1;
     if (i < 0 || i >= N) return {i:-1, code:""};
     let code = "";
